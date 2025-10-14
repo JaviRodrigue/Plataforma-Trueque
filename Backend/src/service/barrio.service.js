@@ -26,6 +26,8 @@ function listarBarrioById(id){
     });
 }
 
+//me falta checkear que a la hora de crear un barrio, el barrio ingresado no se encuentre registrado
+//me falta chequear que el nombre de la ciudad sea de tipo string y que tenga como maximo 50 caracteres
 async function crearBarrio(data){
     const {nombre,id_ciudad} = data;
     //valido que los campos esten completos

@@ -44,6 +44,25 @@ function getPublicacionById(id, callback) {
   db.get(sql, [id], callback);
 }
 
+function getAllPublicacionesByUsuario(id, callback){
+  const sql = `
+    SELECT
+      p.id,
+      p.titulo,
+      p.descripcion,
+      p.estado,
+      p.disponible,
+      p.fecha_publicacion,
+      u.nombre AS usuario,
+      c.nombre AS categoria
+    FROM Publicacion p
+    JOIN Categoria c ON(p.id_categoria = c.id)
+    JOIN Usuario u ON(p.id_dueno = u.id)
+    WHERE (u.id = id)
+  `;
+  db.all(sql,[id],callback);
+}
+
 
 function createPublicacion(data, callback) {
   const { titulo, descripcion, id_categoria, id_dueno } = data;
@@ -85,5 +104,6 @@ module.exports = {
   createPublicacion,
   updatePublicacion,
   deletePublicacion,
-  getAllFotosPublicacionById
+  getAllFotosPublicacionById,
+  getAllPublicacionesByUsuario
 };

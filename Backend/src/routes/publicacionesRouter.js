@@ -6,13 +6,15 @@ const {
   getPublicacion,
   createPublicacion,
   updatePublicacion,
-  deletePublicacion
+  deletePublicacion,
+  getPublicacionByUsuario
 } = require('../controllers/publicacionesController');
 
 router.get('/', getPublicaciones);
-router.get('/:id', getPublicacion);
+// router.get('/:id', getPublicacion);
 router.post('/', createPublicacion);
 router.put('/:id', updatePublicacion);
 router.delete('/:id', deletePublicacion);
+router.get('/:id',getPublicacionByUsuario);
 
 module.exports = router;

@@ -46,10 +46,21 @@ function deleteCategoria(id, callback){
     });
 }
 
+function checkCategoriaExiste(nombre, callback){
+    const sql = `
+        SELECT id FROM Categoria WHERE (nombre = ?)
+    `;
+    db.get(sql,[nombre],(error,rows) => {
+        if(error) return callback(error);
+        callback(null,!!rows);
+    });
+}
+
 module.exports = {
     getAllCategoria,
     getCategoriaById,
     createCategoria,
     updateCategoria,
-    deleteCategoria
+    deleteCategoria,
+    checkCategoriaExiste
 };

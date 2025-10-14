@@ -68,7 +68,7 @@ async function actualizarUsuario(id,data){
         if(!barrio) return new Promise.reject(new Error('Barrio no existe'));
     }
 
-    if(!nombre || !email){
+    if(!nombre || !email || !apellido){
         return new Promise.reject(new Error('Nombre y email requerido'));
     }
 

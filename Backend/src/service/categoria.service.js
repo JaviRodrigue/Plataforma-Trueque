@@ -3,7 +3,8 @@ const {
     getCategoriaById,
     createCategoria,
     updateCategoria,
-    deleteCategoria
+    deleteCategoria,
+    checkCategoriaExiste
 } = require('../models/categoria.model');
 
 function listarCategorias(){
@@ -24,21 +25,19 @@ function listarCategoriaById(id){
     });
 }
 
+async function crearCategoria(data){
+    const {nombre} = data;
+    //valido los campos
+    if(!nombre) return reject(new Error('Campos requeridos'));
 
-//no estoy verificando al momento de crear, si la categoria es unica
-//podria llegar el caso que tenga dos categorias con el mismo nombre. Redundancia
-//CHEQUEAR
-function crearCategoria(data){
+    //Valido que el dato ingresado sea string, que no este vacio y que no sea mayor de 50
+    if(typeof nombre !== 'string' || nombre.trim().length === 0 || nombre.length > 50){
+        return reject(new Error('El nombre debe ser una cadena no vacia de maximo 50 caracteres'))
+    }
+    //valido que la categoria ingresada no este registrada en el sistema
+    const categoria = await categoriaUnico(nombre);
+
     return new Promise((resolve,reject) =>{
-        const {nombre} = data;
-        //valido los campos
-        if(!nombre) return reject(new Error('Campos requeridos'));
-    
-        //Valido que el dato ingresado sea string, que no este vacio y que no sea mayor de 50
-        if(typeof nombre !== 'string' || nombre.trim().length === 0 || nombre.length > 50){
-            return reject(new Error('El nombre debe ser una cadena no vacia de maximo 50 caracteres'))
-        }
-    
         createCategoria(data,(error,result) =>{
             if(error) reject(error);
             else resolve(result);
@@ -72,6 +71,16 @@ function eliminarCategoria(id){
         });
     });
 }
+
+function categoriaUnico(nombre){
+    return new Promise((resolve,reject) => {
+        checkCategoriaExiste(nombre,(error,rows) =>{
+            if(error) reject(new Error('Categoria ya registrada'));
+            else resolve(rows);
+        });
+    });
+}
+
 
 module.exports = {
     listarCategorias,

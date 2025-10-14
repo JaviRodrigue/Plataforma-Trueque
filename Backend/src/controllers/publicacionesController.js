@@ -1,5 +1,5 @@
 const publicacionesModel = require('../models/publicaciones.model');
-const { listarPublicaciones, obtenerPublicacionById } = require('../service/publicaciones.service');
+const { listarPublicaciones, obtenerPublicacionById, listarPublicacionesPorUsuario } = require('../service/publicaciones.service');
 const { eliminarPublicacion } = require('../service/publicaciones.service');
 
 
@@ -35,6 +35,17 @@ async function getPublicacion(req, res) {
   }
 }
 
+async function getPublicacionByUsuario(req, res){
+  try {
+    const {id} = req.params;
+    const publicaciones = await listarPublicacionesPorUsuario(id);
+    if(!publicaciones) return res.status(404).json({error:'Usuario no encontrado'});
+    res.json(publicaciones);
+  } catch (error) {
+    res.status(500).json({error: error.message});
+  }
+}
+
 function createPublicacion(req, res) {
   publicacionesModel.createPublicacion(req.body, (err, pub) => {
     if (err) return res.status(500).json({ error: err.message });
@@ -61,5 +72,6 @@ module.exports = {
   getPublicacion,
   createPublicacion,
   updatePublicacion,
-  deletePublicacion
+  deletePublicacion,
+  getPublicacionByUsuario
 };

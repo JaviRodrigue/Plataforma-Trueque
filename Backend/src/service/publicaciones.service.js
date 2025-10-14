@@ -1,8 +1,34 @@
 
-const { getAllPublicaciones, getAllFotosPublicacionById, getPublicacionById, deletePublicacion: deletePublicacionModel } = require('../models/publicaciones.model');
-const { getTransaccionesPendientesByPublicacion, setEstadoTransaccion } = require('../models/transaccion.model');
+const { getAllPublicaciones, 
+      getAllFotosPublicacionById, 
+      getPublicacionById, 
+      deletePublicacion: deletePublicacionModel,
+      getAllPublicacionesByUsuario } = require('../models/publicaciones.model');
+
+const { 
+    getTransaccionesPendientesByPublicacion, 
+    setEstadoTransaccion } = require('../models/transaccion.model');
 
 
+function listarPublicacionesPorUsuario(id){
+  return new Promise((resolve,reject) =>{
+    getAllPublicacionesByUsuario(id, (error, publicaciones) =>{
+      if(error) return reject(error);
+      const promesasFotos = publicaciones.map(pub => 
+        new Promise((res, rej) => {
+          getAllFotosPublicacionById(pub.id, (err, fotos) => {
+            if (err) return rej(err);
+            res({ ...pub, fotos: fotos.map(f => f.url) || [] });
+          });
+        })
+      );
+
+      Promise.all(promesasFotos)
+        .then(resultados => resolve(resultados))
+        .catch(reject);
+    });
+  });
+}
 
 function eliminarPublicacion(id) {
   return new Promise((resolve, reject) => {
@@ -77,4 +103,8 @@ function obtenerPublicacionById(id) {
 
 
 
-module.exports = { listarPublicaciones, obtenerPublicacionById, eliminarPublicacion };
+module.exports = { 
+  listarPublicaciones, 
+  obtenerPublicacionById, 
+  eliminarPublicacion, 
+  listarPublicacionesPorUsuario };
