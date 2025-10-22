@@ -30,6 +30,7 @@ function listarUsuarioById(id){
     });
 }
 
+// falta chequear de los campos nombre, apellido, email y password, si en una cadena string no vacio y si tiene menos de X caracteres aceptado
 async function crearUsuario(data){
     const {nombre,apellido,email,password, id_barrio} = data;
     //Valido los campos
@@ -59,6 +60,7 @@ async function crearUsuario(data){
     });
 }
 
+//idem con las validaciones de crearUsaurio
 async function actualizarUsuario(id,data){
     const {nombre, apellido,email, id_barrio} = data;
     //valido si se ingreso un nuevo barrio
@@ -68,6 +70,7 @@ async function actualizarUsuario(id,data){
         if(!barrio) return new Promise.reject(new Error('Barrio no existe'));
     }
 
+    //valido que se hayan ingresado datos en los campos requeridos
     if(!nombre || !email || !apellido){
         return new Promise.reject(new Error('Nombre y email requerido'));
     }

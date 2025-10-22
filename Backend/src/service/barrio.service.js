@@ -26,8 +26,6 @@ function listarBarrioById(id){
     });
 }
 
-//me falta checkear que a la hora de crear un barrio, el barrio ingresado no se encuentre registrado
-//me falta chequear que el nombre de la ciudad sea de tipo string y que tenga como maximo 50 caracteres
 async function crearBarrio(data){
     const {nombre,id_ciudad} = data;
     //valido que los campos esten completos
@@ -36,7 +34,11 @@ async function crearBarrio(data){
     //valido que ciudad existe
     const ciudad = await listarCiudadById(id_ciudad);
     if(!ciudad) return Promise.reject(new Error('Ciudad no existe'));
-
+    
+    //valido que el dato ingresado sea una cadena string no vacia con maximo 50 caracteres
+    if((typeof nombre !== 'string') || (nombre.trim().length === 0) || (nombre.length > 50)){
+        return Promise.reject(new Error('El nombre del barrio debe ser una cadena string no vacia maximo 50 caracteres'));
+    }
     return new Promise((resolve, reject) =>{
         createBarrio(data,(error,result) =>{
             if(error) reject (error);

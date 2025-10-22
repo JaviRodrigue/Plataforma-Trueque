@@ -1,5 +1,10 @@
-const { createTransaccion, getTransaccion, setEstadoTransaccion, checkeoTransaccionDuplicado } = require('../models/transaccion.model');
-const { getPublicacionById } = require('../models/publicaciones.model'); 
+const { 
+  createTransaccion, 
+  getTransaccion, 
+  setEstadoTransaccion, 
+  checkeoTransaccionDuplicado } = require('../models/transaccion.model');
+
+  const { getPublicacionById } = require('../models/publicaciones.model'); 
 
 const estadosValidos = ['Pendiente', 'Aceptado', 'Rechazado', 'Cancelado'];
 
@@ -34,21 +39,35 @@ function createTransaccionAsync(data) {
 async function proponerTransaccion(data) {
   const { id_publicacion_ofrecida, id_publicacion_deseada, id_usuario_ofertante } = data;
 
+  //valido que los campos tengan datos
   if (!id_publicacion_deseada || !id_publicacion_ofrecida || !id_usuario_ofertante) {
     throw new Error('Faltan campos obligatorios');
   }
   //Validaciones de transaccion y publicacion
   const pub_ofrecida = await getPublicacionByIdAsync(id_publicacion_ofrecida);
+  //valido que la publicacion ofrecida exista
   if (!pub_ofrecida) throw new Error('Publicacion ofrecida no existe');
+
+  //verifico que la publicacion ofrecida este disponible
   if (!pub_ofrecida.disponible) throw new Error('Publicacion ofrecida no disponible');
+  
+  //verifico
   if (pub_ofrecida.id_dueno !== id_usuario_ofertante) throw new Error('Usuario no es dueño de la ofrecida');
 
   const pub_deseada = await getPublicacionByIdAsync(id_publicacion_deseada);
+  //verfico que la publicacion deseada existe
   if (!pub_deseada) throw new Error('Publicacion deseada no existe');
+
+  //verifico que la publicacion deseada este disponible
   if (!pub_deseada.disponible) throw new Error('Publicacion deseada no disponible');
+  
+  //verifico que el usuario no se intercambie a si mismo
   if (pub_deseada.id === pub_ofrecida.id) throw new Error('No puedes intercambiar contigo mismo');
+  
+  //verifico que el usuario quiera intercambiar con su propia publicacion
   if (pub_deseada.id_dueno === id_usuario_ofertante) throw new Error('No puedes intercambiar con tu propia publicación');
 
+  //verifico que no haya duplicados entre dos transacciones, se evita la redundancia
   const existeDuplicado = await checkeoTransaccionDuplicadoAsync(id_publicacion_ofrecida, id_publicacion_deseada);
   if (existeDuplicado) throw new Error('Ya existe una transaccion pendiente entre estas publicaciones');
 
